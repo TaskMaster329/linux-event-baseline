@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+
+case "${1:-}" in
+  remove)
+    systemctl disable leba.service >/dev/null 2>&1 || true
+    systemctl disable leba-update.path >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/leba.service \
+      /etc/systemd/system/leba-update.service \
+      /etc/systemd/system/leba-update.path
+    systemctl daemon-reload || true
+    echo "leba: package removed. Data left in /opt/leba/data and /opt/leba/backups (and postgres volume)."
+    echo "leba: to wipe completely: docker volume rm deploy_leba_pg; rm -rf /opt/leba"
+    ;;
+  purge)
+    systemctl disable leba.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/leba.service \
+      /etc/systemd/system/leba-update.service \
+      /etc/systemd/system/leba-update.path
+    systemctl daemon-reload || true
+    if [[ "${LEBA_PURGE_DATA:-0}" == "1" ]]; then
+      rm -rf /opt/leba
+      docker volume rm deploy_leba_pg >/dev/null 2>&1 || true
+    else
+      echo "leba: purged unit files. Keeping /opt/leba data (set LEBA_PURGE_DATA=1 to wipe)."
+    fi
+    ;;
+esac
+
+exit 0

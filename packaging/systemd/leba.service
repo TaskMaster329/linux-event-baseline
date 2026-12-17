@@ -1,0 +1,21 @@
+[Unit]
+Description=Linux Event Baseline Compliance Analyzer (LEBA)
+Documentation=https://github.com/TaskMaster329/linux-event-baseline
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/leba/deploy
+EnvironmentFile=-/opt/leba/deploy/.env
+TimeoutStartSec=600
+TimeoutStopSec=120
+# Always invoke via bash: git checkout may restore scripts without +x (mode 644).
+ExecStart=/bin/bash /opt/leba/scripts/systemd-exec.sh start
+ExecStop=/bin/bash /opt/leba/scripts/systemd-exec.sh stop
+ExecReload=/bin/bash /opt/leba/scripts/systemd-exec.sh reload
+
+[Install]
+WantedBy=multi-user.target

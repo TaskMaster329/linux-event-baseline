@@ -1,0 +1,10 @@
+[Unit]
+Description=LEBA apply update
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+Nice=10
+Environment=LEBA_INSTALL_DIR=/opt/leba
+# Always invoke via bash: git checkout may restore scripts without +x (mode 644).
+ExecStart=/bin/bash /opt/leba/scripts/apply-update.sh

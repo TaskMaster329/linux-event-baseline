@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch LEBA update requests
+
+[Path]
+PathChanged=/opt/leba/data/update.requested
+Unit=leba-update.service
+
+[Install]
+WantedBy=multi-user.target
